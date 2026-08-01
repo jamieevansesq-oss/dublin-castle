@@ -63,6 +63,15 @@
     .advert-break { margin: 0 0 20px 0; text-align: center; background: #1a1a1a; padding: 10px 0; }
     .advert-break img { max-width: 100%; max-height: 360px; width: auto; object-fit: contain; display: block; margin: 0 auto; }
     .advert-label { font-family: 'Oswald', sans-serif; font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: #888; margin-bottom: 6px; background: #f5efe0; padding: 4px; }
+    .botw-section { background: #f5efe0; border-bottom: 4px solid #1a1a1a; padding: 20px 24px; }
+    .botw-title { font-family: 'Oswald', sans-serif; font-size: 11px; letter-spacing: 3px; color: #888; text-transform: uppercase; text-align: center; margin-bottom: 12px; }
+    .botw-btn { background: #1a1a1a; border: none; border-radius: 2px; padding: 14px 20px; font-family: 'Oswald', sans-serif; font-size: 14px; letter-spacing: 2px; text-transform: uppercase; color: #c8a030; cursor: pointer; width: 100%; transition: background 0.15s; margin-bottom: 12px; }
+    .botw-btn:hover { background: #333; }
+    .botw-output { display: none; background: #1a1a1a; border-radius: 2px; padding: 16px; margin-top: 4px; }
+    .botw-output.visible { display: block; }
+    .botw-message { font-family: 'Special Elite', serif; font-size: 14px; color: #f5efe0; line-height: 1.6; white-space: pre-wrap; margin-bottom: 12px; }
+    .botw-copy-btn { background: #c8a030; border: none; border-radius: 2px; padding: 10px 20px; font-family: 'Oswald', sans-serif; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: #1a1a1a; cursor: pointer; width: 100%; transition: background 0.15s; }
+    .botw-copy-btn:hover { background: #e0b53a; }
     .footer { background: #1a1a1a; border-top: 4px solid #c8a030; padding: 10px; text-align: center; font-family: 'Oswald', sans-serif; font-size: 10px; letter-spacing: 2px; color: #c8a030; text-transform: uppercase; }
   </style>
 </head>
@@ -94,6 +103,15 @@
       <div class="curtain-left" id="curtain-left"><div class="curtain-fringe"></div></div>
       <div class="curtain-right" id="curtain-right"><div class="curtain-fringe"></div></div>
       <div class="stage-prompt" id="stage-prompt">🎸 Touch the cloth...</div>
+    </div>
+  </div>
+
+  <div class="botw-section">
+    <div class="botw-title">🏆 Band of the Week</div>
+    <button class="botw-btn" onclick="generateBotw()">📣 Generate this week's announcement</button>
+    <div class="botw-output" id="botw-output">
+      <div class="botw-message" id="botw-message"></div>
+      <button class="botw-copy-btn" onclick="copyBotw()">📋 Copy to clipboard</button>
     </div>
   </div>
 
@@ -204,6 +222,41 @@
     if (error) { msg.style.color = '#e05030'; msg.textContent = 'Something went wrong - try again!'; console.error(error); }
     else { bandInput.value = ''; msg.style.color = '#c8a030'; msg.textContent = "They're on the bill!"; await loadAdditions(); setTimeout(() => { msg.textContent = ''; }, 3000); }
     btn.disabled = false; btn.textContent = "Book 'em in";
+  }
+
+  const INTROS = [
+    "🎸 ATTENTION PECULIARS 🎸\n\nAfter a rigorous selection process involving several pints and zero deliberation, the Dublin Castle is proud to announce...\n\n🎤 BAND OF THE WEEK 🎤\n\n",
+    "📣 HEAR YE, HEAR YE 📣\n\nPeculiar Industries' panel of experts (sat in the Roebuck) have convened and reached a verdict.\n\nThis week's Dublin Castle headliner is...\n\n🎤 BAND OF THE WEEK 🎤\n\n",
+    "🍺 IMPORTANT ANNOUNCEMENT FROM PECULIAR INDUSTRIES 🍺\n\nThe cloth has been touched. The curtain has been drawn. The band has been selected.\n\nLadies and gentlemen, please welcome to the stage...\n\n🎤 BAND OF THE WEEK 🎤\n\n",
+    "⭐ DUBLIN CASTLE WEEKLY BULLETIN ⭐\n\nAfter extensive pub-based research and rigorous peer review, we are delighted to announce this week's featured act...\n\n🎤 BAND OF THE WEEK 🎤\n\n",
+    "🎪 PECULIAR INDUSTRIES PROUDLY PRESENT 🎪\n\nEst. Roebuck Inn. Purveyors of fine band names since whenever it started.\n\nThis week's headline act at the Dublin Castle...\n\n🎤 BAND OF THE WEEK 🎤\n\n"
+  ];
+
+  const OUTROS = [
+    "\n\nPlaying at the Dublin Castle. Obviously.\n\n👉 Add your own: dublin-castle.vercel.app",
+    "\n\nTickets available at the bar. Bring your own pork.\n\n👉 dublin-castle.vercel.app",
+    "\n\nAll acts subject to sobriety. No refunds.\n\n👉 dublin-castle.vercel.app",
+    "\n\nSupport act TBC. Probably Wasp with a Cough.\n\n👉 dublin-castle.vercel.app",
+    "\n\nDoors open when someone remembers to unlock them.\n\n👉 dublin-castle.vercel.app"
+  ];
+
+  function generateBotw() {
+    const pool = allBands.length > 0 ? allBands : ORIGINAL;
+    const band = pool[Math.floor(Math.random() * pool.length)];
+    const intro = INTROS[Math.floor(Math.random() * INTROS.length)];
+    const outro = OUTROS[Math.floor(Math.random() * OUTROS.length)];
+    const message = intro + '★ ' + band.toUpperCase() + ' ★' + outro;
+    document.getElementById('botw-message').textContent = message;
+    document.getElementById('botw-output').classList.add('visible');
+  }
+
+  function copyBotw() {
+    const msg = document.getElementById('botw-message').textContent;
+    navigator.clipboard.writeText(msg).then(() => {
+      const btn = document.querySelector('.botw-copy-btn');
+      btn.textContent = '✅ Copied!';
+      setTimeout(() => { btn.textContent = '📋 Copy to clipboard'; }, 2000);
+    });
   }
 
   document.getElementById('band-input').addEventListener('keydown', e => { if (e.key === 'Enter') addBand(); });
