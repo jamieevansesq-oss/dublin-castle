@@ -140,7 +140,7 @@
       <div class="add-form">
         <input type="text" id="band-input" placeholder="Band name..." maxlength="100" enterkeyhint="send" autocomplete="off" />
         <select id="pub-select" class="pub-pick unpicked" aria-label="Which pub?">
-          <option value="" selected disabled>Which pub?</option>
+          <option value="" selected>None</option>
         </select>
       </div>
       <div class="msg" id="msg"></div>
@@ -323,28 +323,25 @@
     const band = bandInput.value.trim();
     const pub = pubSelect.value;
     if (!band) { msg.style.color = '#e05030'; msg.textContent = "You've got to give us something to work with..."; return; }
-    if (!pub) { msg.style.color = '#e05030'; msg.textContent = "Which pub? The league table needs to know!"; pubSelect.focus(); return; }
     btn.disabled = true; btn.textContent = 'Booking...';
-    const row = hasPubColumn ? { band_name: band, pub: pub } : { band_name: band };
+    const row = hasPubColumn ? { band_name: band, pub: pub || null } : { band_name: band };
     const { error } = await db.from('bands').insert([row]);
     if (error) { msg.style.color = '#e05030'; msg.textContent = 'Something went wrong - try again!'; console.error(error); }
     else {
       bandInput.value = '';
-      try { localStorage.setItem('dc-pub', pub); } catch (e) {}
-      msg.style.color = '#c8a030'; msg.textContent = "They're on the bill! One more for " + pub + "!";
+      msg.style.color = '#c8a030'; msg.textContent = pub ? "They're on the bill! One more for " + pub + "!" : "They're on the bill!";
+      pubSelect.value = ''; pubSelect.classList.add('unpicked');
       await loadAdditions(band);
       setTimeout(() => { msg.textContent = ''; }, 3000);
     }
     btn.disabled = false; btn.textContent = "Book 'em in";
   }
 
-  // Fill the pub dropdown and remember the last pub this phone used
+  // Fill the pub dropdown. It always starts on "None" so no pub gets free points.
   (function setupPubs() {
     const sel = document.getElementById('pub-select');
     PUBS.forEach(p => { const o = document.createElement('option'); o.value = p; o.textContent = p; sel.appendChild(o); });
-    let saved = null;
-    try { saved = localStorage.getItem('dc-pub'); } catch (e) {}
-    if (saved && PUBS.includes(saved)) sel.value = saved;
+    sel.value = '';
     const sync = () => sel.classList.toggle('unpicked', !sel.value);
     sel.addEventListener('change', sync); sync();
   })();
